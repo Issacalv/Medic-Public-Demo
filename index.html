@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>M.E.D.I.C. | Medical Encoding &amp; Deep Image Comprehension</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Nav -->
+<nav>
+  <div class="nav-inner">
+    <span class="logo">MEDIC</span>
+    <div class="nav-links">
+      <a href="#about">About</a>
+      <a href="#cases">Cases</a>
+      <a href="#how-it-works">How It Works</a>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="container">
+    <h1>MEDIC</h1>
+    <p class="hero-sub">Medical Encoding &amp; Deep Image Comprehension</p>
+    <p class="hero-tagline">A Model for Medical Visual Question Answering</p>
+    <p class="hero-desc">
+      MEDIC is a fine-tuned vision-language model built for medical Visual Question Answering (VQA).
+      Unlike a black box, it exposes its cross-attention weights as spatial heatmaps,
+      so clinicians can see <em>exactly where</em> the model looked to reach its answer.
+    </p>
+    <p class="hero-credit">Work done under Dr. Yang</p>
+  </div>
+</section>
+
+<!-- About -->
+<section id="about" class="about">
+  <div class="container">
+    <h2>About MEDIC</h2>
+    <div class="about-grid">
+      <div class="about-card">
+        <h3>The Dataset</h3>
+        <p>
+          MEDIC combines <strong>VQA-RAD</strong> and <strong>SLAKE</strong>, two established medical VQA benchmarks,
+          into a unified fine-tuning dataset. Merging them creates broader coverage of real-world clinical scenarios,
+          including brain MRI, abdominal imaging, and radiology, helping the model generalize beyond either dataset alone.
+        </p>
+      </div>
+      <div class="about-card">
+        <h3>Why Explainability Matters</h3>
+        <p>
+          A clinician cannot act on a black-box answer. MEDIC surfaces its internal cross-attention weights
+          as spatial heatmaps overlaid on the scan. This lets physicians verify that the model attended to
+          the clinically relevant anatomy before trusting its output, building a foundation for responsible AI-assisted diagnosis.
+        </p>
+      </div>
+      <div class="about-card">
+        <h3>How the Heatmaps Work</h3>
+        <p>
+          During inference, the model computes attention scores for every spatial patch of the image relative
+          to the input question. These scores are normalized and rendered as a color overlay on the original scan.
+          Red and yellow indicate the highest attention weights; blue marks regions the model largely ignored.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Case Explorer -->
+<section id="cases" class="cases">
+  <div class="container">
+    <h2>Demo Cases</h2>
+    <p class="section-desc">
+      Three real examples from the MEDIC evaluation set. Select a case to see the original scan,
+      the model's answer, and multiple views that explain how it reached that answer.
+    </p>
+
+    <div class="case-tabs">
+      <button class="case-tab active" data-case="1311">Case 1311 &middot; Brain</button>
+      <button class="case-tab" data-case="2026">Case 2026 &middot; Brain</button>
+      <button class="case-tab" data-case="573">Case 573 &middot; Kidney</button>
+    </div>
+
+    <!-- ════════════════ Case 1311 ════════════════ -->
+    <div class="case-panel active" data-case="1311">
+      <div class="case-header">
+        <div class="case-image-wrap">
+          <img src="1311/raw_image.jpg" alt="Brain MRI scan, Case 1311">
+        </div>
+        <div class="case-meta">
+          <span class="meta-badge">Abnormality &middot; Brain Tissue</span>
+          <h3 class="case-question">"Does the brain look abnormal?"</h3>
+          <div class="answer-row">
+            <span class="answer-label">Model answer:</span>
+            <span class="answer-value correct">Yes</span>
+            <span class="answer-check">&#10003; Correct</span>
+          </div>
+          <div class="answer-row">
+            <span class="answer-label">Ground truth:</span>
+            <span class="answer-value">Yes</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="viz-tabs">
+        <button class="viz-tab active" data-type="compare">Compare Heatmaps</button>
+        <button class="viz-tab" data-type="image"
+          data-img="1311/base_vs_finetuned.png"
+          data-caption="Left: the original scan. Center: cross-attention from the base model (scattered). Right: cross-attention from MEDIC after fine-tuning (concentrated on the upper-left region).">
+          Base vs Fine-tuned
+        </button>
+        <button class="viz-tab" data-type="image"
+          data-img="1311/layer_evolution.png"
+          data-caption="Cross-attention maps across 8 transformer layers (3 through 38). Shallow layers respond broadly across the image. Deeper layers progressively focus on the upper-left region of the brain.">
+          Layer Evolution
+        </button>
+        <button class="viz-tab" data-type="image"
+          data-img="1311/token_attention.png"
+          data-caption="Each panel shows the cross-attention map for one word in the question. The highlighted region shifts depending on which word the model is currently processing.">
+          Per-Token Attention
+        </button>
+        <button class="viz-tab" data-type="grid">Attention Grid</button>
+      </div>
+
+      <div class="viz-display">
+
+        <!-- Compare view -->
+        <div class="viz-view compare-view active">
+          <div class="compare-mode-bar">
+            <span class="compare-mode-label">View:</span>
+            <button class="mode-btn active" data-mode="overlay">With Anatomy</button>
+            <button class="mode-btn" data-mode="raw">Raw Heatmap</button>
+          </div>
+          <div class="compare-container">
+            <img class="compare-base" src="1311/heatmap_overlay.png" alt="MEDIC Fine-tuned">
+            <img class="compare-top" src="1311/heatmap_overlay_base.png" alt="Base Model">
+            <div class="compare-divider">
+              <div class="compare-handle"><span>&#9668;</span><span>&#9658;</span></div>
+            </div>
+            <span class="compare-label compare-label-left">Base Model</span>
+            <span class="compare-label compare-label-right">MEDIC Fine-tuned</span>
+          </div>
+          <div class="slider-row">
+            <span class="slider-hint">&#8592; drag to compare &#8594;</span>
+            <input type="range" class="compare-slider" min="0" max="100" value="50">
+          </div>
+          <p class="viz-caption">
+            Drag the slider to compare where the base model looked versus where MEDIC looked.
+            Switch to <strong>Raw Heatmap</strong> to see just the attention colors without the scan underneath.
+            MEDIC places a sharp hot spot directly on the lesion, while the base model's attention spreads loosely across the image.
+          </p>
+        </div>
+
+        <!-- Image view -->
+        <div class="viz-view image-view">
+          <img class="viz-img" src="" alt="">
+          <p class="viz-caption"></p>
+        </div>
+
+        <!-- Grid view -->
+        <div class="viz-view grid-view">
+          <div class="grid-controls">
+            <span class="grid-label">Resolution:</span>
+            <button class="grid-btn" data-res="8">8 &times; 8</button>
+            <button class="grid-btn active" data-res="16">16 &times; 16</button>
+            <button class="grid-btn" data-res="40">40 &times; 40</button>
+          </div>
+          <img class="grid-img" src="1311/numeric_grid_16.png" alt="Attention grid">
+          <p class="viz-caption">
+            Each cell shows a number for how much attention the model paid to that part of the image.
+            The brightest cell in the upper-left corresponds to the lesion location.
+            Toggle the resolution to see the grid at different levels of detail,
+            from a broad 8&times;8 overview to a fine 40&times;40 breakdown.
+          </p>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ════════════════ Case 2026 ════════════════ -->
+    <div class="case-panel" data-case="2026">
+      <div class="case-header">
+        <div class="case-image-wrap">
+          <img src="2026/raw_image.jpg" alt="Brain MRI scan, Case 2026">
+        </div>
+        <div class="case-meta">
+          <span class="meta-badge">Abnormality &middot; Brain MRI</span>
+          <h3 class="case-question">"Is the brain abnormal?"</h3>
+          <div class="answer-row">
+            <span class="answer-label">Model answer:</span>
+            <span class="answer-value correct">Yes</span>
+            <span class="answer-check">&#10003; Correct</span>
+          </div>
+          <div class="answer-row">
+            <span class="answer-label">Ground truth:</span>
+            <span class="answer-value">Yes</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="viz-tabs">
+        <button class="viz-tab active" data-type="compare">Compare Heatmaps</button>
+        <button class="viz-tab" data-type="image"
+          data-img="2026/base_vs_finetuned.png"
+          data-caption="Left: the original scan. Center: where the base model looked (spread out and unfocused). Right: where MEDIC looked after fine-tuning (more organized around the brain tissue).">
+          Base vs Fine-tuned
+        </button>
+        <button class="viz-tab" data-type="image"
+          data-img="2026/layer_evolution.png"
+          data-caption="Per-layer cross-attention maps across transformer layers 3 through 38. Early layers capture broad structure across the full image. Deeper layers increasingly focus on the interior of the brain, showing how the model refines its attention with each processing step.">
+          Layer Evolution
+        </button>
+        <button class="viz-tab" data-type="image"
+          data-img="2026/token_attention.png"
+          data-caption="Each panel shows the cross-attention map for one word in the question. The attention pattern across the scan changes as the model processes each word.">
+          Per-Token Attention
+        </button>
+        <button class="viz-tab" data-type="grid">Attention Grid</button>
+      </div>
+
+      <div class="viz-display">
+
+        <div class="viz-view compare-view active">
+          <div class="compare-mode-bar">
+            <span class="compare-mode-label">View:</span>
+            <button class="mode-btn active" data-mode="overlay">With Anatomy</button>
+            <button class="mode-btn" data-mode="raw">Raw Heatmap</button>
+          </div>
+          <div class="compare-container">
+            <img class="compare-base" src="2026/heatmap_overlay.png" alt="MEDIC Fine-tuned">
+            <img class="compare-top" src="2026/heatmap_overlay_base.png" alt="Base Model">
+            <div class="compare-divider">
+              <div class="compare-handle"><span>&#9668;</span><span>&#9658;</span></div>
+            </div>
+            <span class="compare-label compare-label-left">Base Model</span>
+            <span class="compare-label compare-label-right">MEDIC Fine-tuned</span>
+          </div>
+          <div class="slider-row">
+            <span class="slider-hint">&#8592; drag to compare &#8594;</span>
+            <input type="range" class="compare-slider" min="0" max="100" value="50">
+          </div>
+          <p class="viz-caption">
+            Drag the slider to compare where each model focused.
+            Switch to <strong>Raw Heatmap</strong> for a cleaner view of the attention without the scan.
+            MEDIC concentrates more clearly on the brain tissue, while the base model's attention is more scattered.
+          </p>
+        </div>
+
+        <div class="viz-view image-view">
+          <img class="viz-img" src="" alt="">
+          <p class="viz-caption"></p>
+        </div>
+
+        <div class="viz-view grid-view">
+          <div class="grid-controls">
+            <span class="grid-label">Resolution:</span>
+            <button class="grid-btn" data-res="8">8 &times; 8</button>
+            <button class="grid-btn active" data-res="16">16 &times; 16</button>
+            <button class="grid-btn" data-res="40">40 &times; 40</button>
+          </div>
+          <img class="grid-img" src="2026/numeric_grid_16.png" alt="Attention grid">
+          <p class="viz-caption">
+            Each cell shows how much the model attended to that part of the scan.
+            Values are spread across the brain region, showing the model evaluated multiple areas when looking for signs of abnormality.
+            Increase the resolution to 40&times;40 for a more detailed view.
+          </p>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ════════════════ Case 573 ════════════════ -->
+    <div class="case-panel" data-case="573">
+      <div class="case-header">
+        <div class="case-image-wrap">
+          <img src="573/raw_image.jpg" alt="Abdominal MRI scan, Case 573">
+        </div>
+        <div class="case-meta">
+          <span class="meta-badge">Abnormality &middot; Abdominal MRI</span>
+          <h3 class="case-question">"Does the kidneys look abnormal?"</h3>
+          <div class="answer-row">
+            <span class="answer-label">Model answer:</span>
+            <span class="answer-value correct">No</span>
+            <span class="answer-check">&#10003; Correct</span>
+          </div>
+          <div class="answer-row">
+            <span class="answer-label">Ground truth:</span>
+            <span class="answer-value">No</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="viz-tabs">
+        <button class="viz-tab active" data-type="compare">Compare Heatmaps</button>
+        <button class="viz-tab" data-type="image"
+          data-img="573/base_vs_finetuned.png"
+          data-caption="Left: the original abdominal scan. Center: where the base model looked (sparse and scattered). Right: where MEDIC looked (more focused on the kidney region). The heatmap shows the model directing its attention toward the relevant area of the scan.">
+          Base vs Fine-tuned
+        </button>
+        <button class="viz-tab" data-type="image"
+          data-img="573/layer_evolution.png"
+          data-caption="Per-layer cross-attention maps across transformer layers 3 through 38. Early layers attend broadly across the full abdominal image. Deeper layers progressively narrow focus to the kidney region, showing the model has learned to locate the relevant organ within the scan.">
+          Layer Evolution
+        </button>
+        <button class="viz-tab" data-type="image"
+          data-img="573/token_attention.png"
+          data-caption="Each panel shows the cross-attention map for one word in the question. Different words produce different attention distributions across the scan.">
+          Per-Token Attention
+        </button>
+        <button class="viz-tab" data-type="grid">Attention Grid</button>
+      </div>
+
+      <div class="viz-display">
+
+        <div class="viz-view compare-view active">
+          <div class="compare-mode-bar">
+            <span class="compare-mode-label">View:</span>
+            <button class="mode-btn active" data-mode="overlay">With Anatomy</button>
+            <button class="mode-btn" data-mode="raw">Raw Heatmap</button>
+          </div>
+          <div class="compare-container">
+            <img class="compare-base" src="573/heatmap_overlay.png" alt="MEDIC Fine-tuned">
+            <img class="compare-top" src="573/heatmap_overlay_base.png" alt="Base Model">
+            <div class="compare-divider">
+              <div class="compare-handle"><span>&#9668;</span><span>&#9658;</span></div>
+            </div>
+            <span class="compare-label compare-label-left">Base Model</span>
+            <span class="compare-label compare-label-right">MEDIC Fine-tuned</span>
+          </div>
+          <div class="slider-row">
+            <span class="slider-hint">&#8592; drag to compare &#8594;</span>
+            <input type="range" class="compare-slider" min="0" max="100" value="50">
+          </div>
+          <p class="viz-caption">
+            When the model finds no abnormality, its attention spreads across the relevant organ rather than spiking at one spot.
+            Switch to <strong>Raw Heatmap</strong> to see how MEDIC still keeps its focus on the kidney region,
+            while the base model looks more broadly and less purposefully.
+          </p>
+        </div>
+
+        <div class="viz-view image-view">
+          <img class="viz-img" src="" alt="">
+          <p class="viz-caption"></p>
+        </div>
+
+        <div class="viz-view grid-view">
+          <div class="grid-controls">
+            <span class="grid-label">Resolution:</span>
+            <button class="grid-btn" data-res="8">8 &times; 8</button>
+            <button class="grid-btn active" data-res="16">16 &times; 16</button>
+            <button class="grid-btn" data-res="40">40 &times; 40</button>
+          </div>
+          <img class="grid-img" src="573/numeric_grid_16.png" alt="Attention grid">
+          <p class="viz-caption">
+            Attention values are spread fairly evenly across the kidney region, with no single spot standing out.
+            This is consistent with the model finding nothing abnormal to focus on.
+            Try the 8&times;8 view for a broad overview or the 40&times;40 view for a more detailed breakdown.
+          </p>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- How It Works -->
+<section id="how-it-works" class="how-it-works">
+  <div class="container">
+    <h2>How It Works</h2>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <h3>Visual Question Answering</h3>
+        <p>
+          A clinician pairs a medical image with a natural-language question such as
+          "Does this brain look abnormal?" MEDIC encodes both inputs simultaneously using a
+          vision-language transformer and returns a direct answer grounded in the image content.
+        </p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <h3>Cross-Attention Alignment</h3>
+        <p>
+          Inside the transformer, cross-attention layers learn to align each token of the question
+          with specific spatial patches of the image. These alignment weights capture which regions
+          of the scan the model considered most relevant to each word, and are the raw signal behind
+          both the answer and the heatmap.
+        </p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <h3>Heatmap Visualization</h3>
+        <p>
+          MEDIC extracts the cross-attention weights from the final transformer layers and projects
+          them back onto the original scan as a color overlay. Clinicians can immediately see which
+          anatomical regions drove the model's decision, making the reasoning transparent and auditable.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="container">
+    <p>M.E.D.I.C. | Medical Encoding &amp; Deep Image Comprehension</p>
+    <p>A Model for Medical Visual Question Answering</p>
+    <p>Built on VQA-RAD and SLAKE datasets</p>
+    <p>Work done under Dr. Yang</p>
+    <a href="https://github.com/issacalv" target="_blank" rel="noopener">github.com/issacalv</a>
+  </div>
+</footer>
+
+<script>
+(function () {
+
+  // ── Case tab switching ──────────────────────────────────
+  document.querySelectorAll('.case-tab').forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      var id = this.dataset.case;
+      document.querySelectorAll('.case-tab').forEach(function (t) { t.classList.remove('active'); });
+      document.querySelectorAll('.case-panel').forEach(function (p) { p.classList.remove('active'); });
+      this.classList.add('active');
+      document.querySelector('.case-panel[data-case="' + id + '"]').classList.add('active');
+    });
+  });
+
+  // ── Viz tab switching ───────────────────────────────────
+  document.querySelectorAll('.viz-tab').forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      var panel = this.closest('.case-panel');
+      var type  = this.dataset.type;
+
+      panel.querySelectorAll('.viz-tab').forEach(function (t) { t.classList.remove('active'); });
+      this.classList.add('active');
+
+      panel.querySelectorAll('.viz-view').forEach(function (v) { v.classList.remove('active'); });
+
+      if (type === 'compare') {
+        panel.querySelector('.compare-view').classList.add('active');
+      } else if (type === 'grid') {
+        panel.querySelector('.grid-view').classList.add('active');
+      } else {
+        var view = panel.querySelector('.image-view');
+        view.classList.add('active');
+        view.querySelector('.viz-img').src = this.dataset.img;
+        view.querySelector('.viz-img').alt  = this.textContent.trim();
+        view.querySelector('.viz-caption').textContent = this.dataset.caption;
+      }
+    });
+  });
+
+  // ── Compare slider ──────────────────────────────────────
+  document.querySelectorAll('.compare-slider').forEach(function (slider) {
+    function update () {
+      var panel    = slider.closest('.case-panel');
+      var topImg   = panel.querySelector('.compare-top');
+      var divider  = panel.querySelector('.compare-divider');
+      var pct      = parseInt(slider.value);
+      topImg.style.clipPath = 'inset(0 ' + (100 - pct) + '% 0 0)';
+      divider.style.left    = pct + '%';
+    }
+    slider.addEventListener('input', update);
+    update();
+  });
+
+  // ── With Anatomy / Raw toggle ───────────────────────────
+  document.querySelectorAll('.mode-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var compareView = this.closest('.compare-view');
+      var panel       = this.closest('.case-panel');
+      var caseId      = panel.dataset.case;
+      var mode        = this.dataset.mode;
+
+      compareView.querySelectorAll('.mode-btn').forEach(function (b) { b.classList.remove('active'); });
+      this.classList.add('active');
+
+      var baseImg = compareView.querySelector('.compare-base');
+      var topImg  = compareView.querySelector('.compare-top');
+
+      if (mode === 'overlay') {
+        baseImg.src = caseId + '/heatmap_overlay.png';
+        topImg.src  = caseId + '/heatmap_overlay_base.png';
+      } else {
+        baseImg.src = caseId + '/heatmap_raw.png';
+        topImg.src  = caseId + '/heatmap_raw_base.png';
+      }
+
+      // Reset slider to centre
+      var slider = compareView.querySelector('.compare-slider');
+      slider.value = 50;
+      topImg.style.clipPath = 'inset(0 50% 0 0)';
+      compareView.querySelector('.compare-divider').style.left = '50%';
+    });
+  });
+
+  // ── Drag directly on compare image ─────────────────────
+  document.querySelectorAll('.compare-container').forEach(function (container) {
+    var dragging = false;
+
+    function pctFromEvent(e) {
+      var rect = container.getBoundingClientRect();
+      var clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      var raw = (clientX - rect.left) / rect.width * 100;
+      return Math.min(100, Math.max(0, raw));
+    }
+
+    function apply(e) {
+      var pct     = pctFromEvent(e);
+      var panel   = container.closest('.case-panel');
+      var topImg  = panel.querySelector('.compare-top');
+      var divider = panel.querySelector('.compare-divider');
+      var slider  = panel.querySelector('.compare-slider');
+      topImg.style.clipPath = 'inset(0 ' + (100 - pct) + '% 0 0)';
+      divider.style.left    = pct + '%';
+      slider.value          = Math.round(pct);
+    }
+
+    container.addEventListener('mousedown',  function (e) { dragging = true; apply(e); e.preventDefault(); });
+    container.addEventListener('touchstart', function (e) { dragging = true; apply(e); }, { passive: true });
+
+    document.addEventListener('mousemove',  function (e) { if (dragging) apply(e); });
+    document.addEventListener('touchmove',  function (e) { if (dragging) apply(e); }, { passive: true });
+
+    document.addEventListener('mouseup',  function () { dragging = false; });
+    document.addEventListener('touchend', function () { dragging = false; });
+  });
+
+  // ── Grid resolution toggle ──────────────────────────────
+  document.querySelectorAll('.grid-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var gridView = this.closest('.grid-view');
+      var panel    = this.closest('.case-panel');
+      var caseId   = panel.dataset.case;
+      var res      = this.dataset.res;
+
+      gridView.querySelectorAll('.grid-btn').forEach(function (b) { b.classList.remove('active'); });
+      this.classList.add('active');
+      gridView.querySelector('.grid-img').src = caseId + '/numeric_grid_' + res + '.png';
+    });
+  });
+
+}());
+</script>
+
+</body>
+</html>
